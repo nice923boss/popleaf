@@ -1,0 +1,21 @@
+{
+  "name": "popleaf-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "node ../tools/types.mjs --tidy && tsc --noEmit",
+    "build": "node ../tools/types.mjs --tidy && tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "*",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

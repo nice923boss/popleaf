@@ -1,0 +1,1 @@
+{ "schema": 1, "slug": "card-art", "title": "示範卡插畫", "targets": [{ "id": "card", "image": "card.png" }], "scene": { "script": "scene.js" } }

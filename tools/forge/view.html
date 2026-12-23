@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>forge</title>
+<style>body{margin:0;background:#e9e4d8}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/web/node_modules/three/build/three.module.js","three/addons/":"/web/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Lit exactly like the scan page, so what is judged here is what phones show.
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+const q = new URLSearchParams(location.search)
+const views = (q.get('views') ?? '0,40,180,-90').split(',').map(Number)
+const cell = Number(q.get('cell') ?? 480), tall = Number(q.get('tall') ?? 1.25)
+const times = q.get('times')?.split(',').map(Number)
+const cells = times ? times.length : views.length
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+r.setSize(cell * cells, cell * tall); document.body.append(r.domElement)
+r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setScissorTest(true)
+const s = new THREE.Scene(); s.background = new THREE.Color(q.get('bg') ?? '#dcd6c6')
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.35
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.6); sun.position.set(-1.1, 2.2, 1.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.006; sun.shadow.bias = -0.0006; sun.shadow.radius = 5
+Object.assign(sun.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2 }); s.add(sun, new THREE.HemisphereLight(0xeaf4ff, 0xb79f7c, 1.15))
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb9c79a, roughness: 1 })); floor.receiveShadow = true; s.add(floor)
+const g = await new GLTFLoader().loadAsync(q.get('glb'))
+g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false } })
+const pivot = new THREE.Group(); pivot.add(g.scene); s.add(pivot)
+const mixer = new THREE.AnimationMixer(g.scene); const clip = g.animations.find((a) => a.name === (q.get('clip') ?? 'idle')) ?? g.animations[0]
+if (clip) mixer.clipAction(clip).play()
+const y = Number(q.get('y') ?? 0.46), d = Number(q.get('d') ?? 2.3), up = Number(q.get('up') ?? 0.35)
+const cam = new THREE.PerspectiveCamera(Number(q.get('fov') ?? 26), 1 / tall, 0.05, 20)
+cam.position.set(0, y + up * d * 0.6, d); cam.lookAt(0, y, 0)
+for (let i = 0; i < cells; i++) {
+  pivot.rotation.y = -THREE.MathUtils.degToRad(times ? views[0] : views[i])
+  mixer.setTime(times ? times[i] * (clip?.duration ?? 1) : Number(q.get('t') ?? 0))
+  r.setViewport(i * cell, 0, cell, cell * tall); r.setScissor(i * cell, 0, cell, cell * tall); r.render(s, cam)
+}
+document.title = 'ready'
+</script>

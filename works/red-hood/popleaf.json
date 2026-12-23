@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "slug": "red-hood",
+  "title": "小紅帽與餓肚子的大野狼",
+  "description": "森林從書頁裡長出來，小紅帽帶著點心出發。大野狼跳了出來，可是他只是肚子餓。四個章節，點一點就能互動。",
+  "credit": "角色、場景與動畫：Claude 為 Popleaf 製作",
+  "targets": [
+    { "id": "card", "image": "images/card.png", "label": "示範卡", "widthMm": 150, "public": true }
+  ],
+  "scene": { "posture": "table", "script": "scene.js", "hint": "點一點花、池塘和角色" }
+}

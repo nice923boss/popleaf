@@ -1,0 +1,8 @@
+* text=auto
+# cmd needs CRLF: keep the bytes as they are.
+*.bat -text
+*.popleaf binary
+*.glb binary
+*.wasm binary
+Cargo.lock linguist-generated
+web/shared/types/* linguist-generated

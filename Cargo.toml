@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = ["crates/tracker", "crates/package", "crates/kit", "crates/wasm", "crates/server", "crates/cli", "crates/app"]
+default-members = ["crates/tracker", "crates/package", "crates/server", "crates/cli", "crates/app"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# The browser build favours speed: it runs once per camera frame.
+[profile.wasm]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+panic = "abort"

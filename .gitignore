@@ -1,0 +1,20 @@
+/target
+/data
+/tunnel
+node_modules
+dist
+__pycache__
+/spike/data
+/spike/out
+/web/kit/src/kit.wasm
+_look
+/.claude/skills/popleaf-maker
+/print
+.env*
+
+# This computer's own files: licensed sounds, a copyrighted book cover, the public address.
+/works/local
+/works/red-hood/audio
+/packages/red-hood*.popleaf
+/公網網址.txt
+/_FOLDER_INFO.md

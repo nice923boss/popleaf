@@ -1,0 +1,11 @@
+[package]
+name = "popleaf-tracker"
+description = "Planar image tracking engine: target compiler, detector, 6DoF tracker"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "popleaf_tracker"
+
+[dependencies]

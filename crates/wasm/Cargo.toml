@@ -1,0 +1,11 @@
+[package]
+name = "popleaf-wasm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+popleaf-tracker = { path = "../tracker" }

@@ -1,0 +1,10 @@
+{
+  "name": "popleaf-web",
+  "private": true,
+  "type": "module",
+  "workspaces": ["scan", "studio", "kit"],
+  "scripts": {
+    "build": "npm run build -w scan && npm run build -w studio && npm run build -w kit",
+    "check": "npm run check -w scan && npm run check -w studio && npm run check -w kit"
+  }
+}

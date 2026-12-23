@@ -1,0 +1,13 @@
+[package]
+name = "popleaf-kit"
+description = "Package checks as WebAssembly, for authors who do not have the server"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+popleaf-package = { path = "../package" }
+serde_json = "1"

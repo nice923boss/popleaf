@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "slug": "tide-who-is-home",
+  "title": "退潮了，誰在家？",
+  "description": "掃一掃牆上的泥灘，看看潮水退了以後，泥巴底下的鄰居都在忙什麼。",
+  "credit": "海報、角色、動畫與音效：Claude 為 Popleaf 製作",
+  "targets": [
+    { "id": "card", "image": "target.png", "widthMm": 400, "label": "木棧道的泥灘海報", "public": false }
+  ],
+  "scene": { "posture": "wall", "script": "scene.js", "hint": "點點看泥巴上的小洞",
+    "ambient": { "src": "sounds/waves.mp3", "volume": 0.35 } }
+}

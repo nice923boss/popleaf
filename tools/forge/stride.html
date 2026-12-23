@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>stride</title>
+<script type="importmap">{"imports":{"three":"/web/node_modules/three/build/three.module.js","three/addons/":"/web/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// How far one round of a walking clip should carry the model: the speed of the foot while it is on the ground.
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+const q = new URLSearchParams(location.search)
+const g = await new GLTFLoader().loadAsync(q.get('glb'))
+const out = {}
+for (const clip of g.animations) {
+  const mixer = new THREE.AnimationMixer(g.scene); const a = mixer.clipAction(clip); a.play()
+  const n = 96, dt = clip.duration / n, feet = ['foot_l', 'foot_r'].map((f) => g.scene.getObjectByName(f)).filter(Boolean)
+  const p = feet.map(() => [])
+  for (let i = 0; i <= n; i++) { mixer.setTime(Math.min(i * dt, clip.duration - 1e-5)); g.scene.updateMatrixWorld(true); feet.forEach((f, k) => p[k].push(f.getWorldPosition(new THREE.Vector3()))) }
+  const speeds = []
+  p.forEach((s) => { const low = Math.min(...s.map((v) => v.y)); for (let i = 1; i <= n; i++) { const v = (s[i - 1].z - s[i].z) / dt; if (s[i].y < low + 0.02 && v > 0.02) speeds.push(v) } })
+  speeds.sort((a, b) => a - b)
+  if (speeds.length > n * 0.2) out[clip.name] = { duration: +clip.duration.toFixed(3), stride: +(speeds[speeds.length >> 1] * clip.duration).toFixed(3) }
+  a.stop()
+}
+document.title = JSON.stringify(out)
+</script>
