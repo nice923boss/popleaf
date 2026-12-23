@@ -10,8 +10,9 @@ pub struct Config {
     pub data: PathBuf,
     /// Folder with `popleaf.yml` and the tunnel credentials.
     pub tunnel: PathBuf,
-    /// The work offered to an owner who has none yet. May be missing.
-    pub example: PathBuf,
+    /// Works that come with the app: a folder each, and `samples.json` with
+    /// the names of those to offer. May be missing.
+    pub samples: PathBuf,
     pub public_port: u16,
     pub studio_port: u16,
     pub metrics_port: u16,
@@ -22,7 +23,7 @@ impl Config {
         Self {
             data: root.join("data"),
             tunnel: root.join("tunnel"),
-            example: root.join("works/red-hood"),
+            samples: root.join("works"),
             public_port: PUBLIC_PORT,
             studio_port: STUDIO_PORT,
             metrics_port: METRICS_PORT,

@@ -8,6 +8,7 @@ import { message, refused, upload, type Upload } from '../api.ts'
 import { Facts, Heat, ReportView, Stars } from '../rating.tsx'
 import { go } from '../route.tsx'
 import { Button, Drop, Field, Icon, LinkButton, notify, Switch, useApi } from '../ui.tsx'
+import { Samples } from './works.tsx'
 
 type Settings = Required<Omit<Changes, 'targets'>> & { targets: Record<string, Required<TargetChange>> }
 
@@ -116,6 +117,7 @@ export function ImportWay() {
           </ul>
         </section>
       )}
+      {!pack && <Samples />}
       {waiting && <p className="progress" role="status"><progress value={sent < 1 ? sent : undefined} />{sent < 1 ? '讀取中' : '檢查中，會模擬各種角度與光線'}</p>}
       {report && !offer && (
         <section className="panel"><h2>{name} 無法匯入</h2><ReportView report={report} /></section>

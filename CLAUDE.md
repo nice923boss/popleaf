@@ -2,7 +2,7 @@
 
 網頁 AR 平台：手機瀏覽器掃一張圖片，圖片上長出立體動畫。
 
-- 做作品：SKILL `popleaf-maker`；上架：SKILL `popleaf-publish`。作品原始檔放 `works/<slug>/`，可匯入的成品放 `packages/`。兩個資料夾都是使用者要保留的，不要清掉。
+- 做作品：SKILL `popleaf-maker`；上架：SKILL `popleaf-publish`。作品原始檔放 `works/<slug>/`，可匯入的成品放 `packages/`。兩個資料夾都是使用者要保留的，不要清掉。`works/samples.json` 列出後台「示範作品」一次放入的作品，使用者自己的作品不要加進去。
 - 不進版控的本機檔案：`works/local/`、`works/red-hood/audio/`（授權素材）、`packages/red-hood*.popleaf`、`print/`、`公網網址.txt`。不要用 `git add -f` 加進去。
 - 改平台程式前先讀 `docs/architecture.md`。
 

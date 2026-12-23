@@ -19,7 +19,8 @@
 | `web/studio` | 後台（React） | [實作] |
 | `web/kit` | 給外部製作者的離線工作台（單一 HTML） | [實作] |
 | `tools/forge` | 用 Python 產生角色、道具模型 | [實作] |
-| `works/red-hood` | 示範作品 | [實作] |
+| `works/` | 示範作品 5 件，`samples.json` 是清單 | [實作] |
+| `tools/cards` | 三張示範圖卡的場景與輸出程式 | [實作] |
 
 ## 網路與權限
 

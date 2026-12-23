@@ -61,6 +61,8 @@ existing: Existing | null,
  */
 hasCode: boolean, };
 
+export type Place = "missing" | "added" | "trashed";
+
 export type PreviewLink = { 
 /**
  * For a phone, through the public address.
@@ -70,6 +72,8 @@ url: string,
  * For the studio on this computer.
  */
 localUrl: string, version: number, expiresAt: number, };
+
+export type Sample = { slug: string, title: string, place: Place, };
 
 export type StudioState = { version: string, 
 /**

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Collection, WorkCard } from '../../../shared/types/api.ts'
+import type { Collection, Imported, Sample, WorkCard } from '../../../shared/types/api.ts'
 import { api } from '../api.ts'
 import { ago, count } from '../../../shared/format.ts'
 import { Stars } from '../rating.tsx'
@@ -84,32 +84,55 @@ export function WorksPage() {
   )
 }
 
-function First({ added }: { added: () => Promise<unknown> }) {
-  const example = useApi<{ title: string | null }>('/example')
+/** The works that came with the app, all added by one press. */
+export function Samples({ added }: { added?: () => Promise<unknown> }) {
+  const samples = useApi<Sample[]>('/samples')
+  const all = samples.data ?? []
+  const missing = all.filter((s) => s.place === 'missing')
+  const trashed = all.filter((s) => s.place === 'trashed')
+  const [busy, setBusy] = useState(false)
+  if (!all.length) return null
   const add = async () => {
-    await api('POST', '/example')
-    await added()
-    notify('示範作品已公開，印出示範卡就能掃')
+    setBusy(true)
+    try {
+      const done = await api<Imported[]>('POST', '/samples')
+      notify(`${done.length} 件示範作品已公開，印出圖卡就能掃`)
+      await added?.()
+    } finally {
+      setBusy(false)
+      await samples.reload()
+    }
   }
+  const names = (list: Sample[]) => list.map((s) => `「${s.title}」`).join('、')
   return (
-    <div className="ways">
-      <section>
-        <h2>交給 Claude Code 做</h2>
-        <p>給一張圖片和想要的風格，Claude 會做好立體動畫並直接上架到這裡。</p>
-        <LinkButton to="/claude" look="main" icon="terminal">授權 Claude Code</LinkButton>
-      </section>
-      <section>
-        <h2>匯入或自己組</h2>
-        <p>放入別人做好的 .popleaf 作品檔，或用手上的圖片加影片、立牌、GLB 模型組成作品。</p>
-        <LinkButton to="/add" icon="add">上架與匯入</LinkButton>
-      </section>
-      {example.data?.title && (
+    <section className="panel">
+      <h2>示範作品</h2>
+      <p>隨附 {all.length} 件完整作品，角色會動、可以點：{names(all)}。</p>
+      {trashed.length > 0 && <p className="help">{names(trashed)}在垃圾桶，要用請到「作品」還原。</p>}
+      {missing.length > 0
+        ? <div className="row"><Button act={add} icon="add">{missing.length === all.length ? `全部放入並公開（${all.length} 件）` : `放入其餘 ${missing.length} 件並公開`}</Button></div>
+        : !trashed.length && <p className="help">已全部放入。</p>}
+      {busy && <p className="progress" role="status"><progress />檢查圖片並放入，約需十幾秒</p>}
+    </section>
+  )
+}
+
+function First({ added }: { added: () => Promise<unknown> }) {
+  return (
+    <>
+      <div className="ways">
         <section>
-          <h2>先看示範</h2>
-          <p>「{example.data.title}」是隨附的完整作品：四個章節，角色會動，可以點。按下去直接公開。</p>
-          <Button act={add} icon="add">放入示範作品</Button>
+          <h2>交給 Claude Code 做</h2>
+          <p>給一張圖片和想要的風格，Claude 會做好立體動畫並直接上架到這裡。</p>
+          <LinkButton to="/claude" look="main" icon="terminal">授權 Claude Code</LinkButton>
         </section>
-      )}
-    </div>
+        <section>
+          <h2>匯入或自己組</h2>
+          <p>放入別人做好的 .popleaf 作品檔，或用手上的圖片加影片、立牌、GLB 模型組成作品。</p>
+          <LinkButton to="/add" icon="add">上架與匯入</LinkButton>
+        </section>
+      </div>
+      <Samples added={added} />
+    </>
   )
 }

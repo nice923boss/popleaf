@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "slug": "owl-window",
+  "title": "貓頭鷹的窗",
+  "description": "海報打開一扇窗，貓頭鷹飛出來看你。天黑以後，牠才要開始上班。",
+  "credit": "海報、場景與動畫：Claude 為 Popleaf 製作",
+  "targets": [
+    {
+      "id": "card",
+      "image": "images/card.png",
+      "label": "月夜貓頭鷹海報",
+      "widthMm": 400,
+      "public": false
+    }
+  ],
+  "scene": {
+    "posture": "wall",
+    "script": "scene.js",
+    "hint": "點一點貓頭鷹、大樹和草地"
+  }
+}

@@ -29,8 +29,8 @@ start.bat
 ```
 
 1. 在視窗裡設定管理密碼。
-2. 作品頁按「放入示範作品」。
-3. 列印 `works\red-hood\images\card.png`，寬 15 公分。
+2. 作品頁按「全部放入並公開」，5 件示範作品一次上架。
+3. 列印圖卡，例如 `works\red-hood\images\card.png`，寬 15 公分。
 
 手機瀏覽器只在 https 開放相機，所以要先設定對外網址。需要一個在 Cloudflare 上的網域：
 
@@ -62,11 +62,19 @@ target\release\popleaf.exe tunnel-setup popleaf.example.com
 
 ## 內附作品
 
-| 作品 | 檔案 | 怎麼上架 |
+「作品」頁（還沒有作品時）或「上架與匯入」頁按一次，全部放入並公開。已經有的不會覆蓋。
+
+| 作品 | 要列印的圖 | 擺法與寬度 |
 |---|---|---|
-| 小紅帽與餓肚子的大野狼 | `works\red-hood\` | 作品頁按「放入示範作品」 |
-| 退潮了，誰在家？（彈塗魚，貼牆海報） | `packages\tide-who-is-home.popleaf`，原始檔 `works\tide-who-is-home\` | 拖進「上架與匯入」頁 |
-| 小鳥的捉迷藏（只用提示詞做的） | `packages\library-bird.popleaf` | 同上 |
+| 小紅帽與餓肚子的大野狼 | `works\red-hood\images\card.png` | 桌面，15 公分 |
+| 退潮了，誰在家？（彈塗魚） | `works\tide-who-is-home\target.png` | 貼牆，40 公分 |
+| 小鳥的捉迷藏（只用提示詞做的） | `works\library-bird\images\card.png` | 桌面，15 公分 |
+| 貓頭鷹的窗 | `works\owl-window\images\card.png` | 貼牆，40 公分 |
+| 小鳥的小島 | `works\bird-island\images\card.png` | 桌面，15 公分 |
+
+清單在 `works\samples.json`。`packages\` 另有可以直接傳給別人匯入的 `.popleaf` 檔。
+
+![小鳥的捉迷藏、貓頭鷹的窗、小鳥的小島](docs/images/cards.jpg)
 
 ![退潮了，誰在家？](docs/images/tide.jpg)
 

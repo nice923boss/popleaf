@@ -364,6 +364,62 @@ pub fn import(app: &App, package: Package, actor: &Actor, note: &str, publish: b
     Ok(Imported { url: format!("{}/w/{slug}", app.public_url()), slug, version, created, published: publish, report })
 }
 
+// ---------------------------------------------------------------- samples
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "api.ts")]
+pub enum Place {
+    /// Not among the owner's works yet.
+    Missing,
+    Added,
+    Trashed,
+}
+
+#[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "api.ts")]
+pub struct Sample {
+    pub slug: String,
+    pub title: String,
+    pub place: Place,
+}
+
+/// The works `samples.json` names, as far as their folders are there.
+pub fn samples(app: &App) -> Result<Vec<Sample>> {
+    let dir = &app.config.samples;
+    let Ok(names) = std::fs::read(dir.join("samples.json")) else { return Ok(Vec::new()) };
+    let names: Vec<String> =
+        serde_json::from_slice(&names).map_err(|e| ApiError::bad(format!("works/samples.json：{e}")))?;
+    let conn = app.db.lock();
+    let found = names.into_iter().filter(|n| package::valid_slug(n)).filter_map(|slug| {
+        let text = std::fs::read(dir.join(&slug).join("popleaf.json")).ok()?;
+        let manifest: package::Manifest = serde_json::from_slice(&text).ok()?;
+        let place = match find_work(&conn, &slug) {
+            Ok(w) if w.trashed => Place::Trashed,
+            Ok(_) => Place::Added,
+            Err(_) => Place::Missing,
+        };
+        (manifest.slug == slug).then_some(Sample { slug, title: manifest.title, place })
+    });
+    Ok(found.collect())
+}
+
+/// Publishes every sample the owner does not have. Leaves the others alone:
+/// they may have been changed, or thrown away on purpose.
+pub fn add_samples(app: &App, actor: &Actor) -> Result<Vec<Imported>> {
+    actor.may_publish()?;
+    let missing = samples(app)?.into_iter().filter(|s| s.place == Place::Missing);
+    // The newest work is listed first, so the last to go in is the first sample.
+    missing
+        .rev()
+        .map(|s| {
+            let package = package::read_dir(&app.config.samples.join(&s.slug)).map_err(invalid_issues)?;
+            import(app, package, actor, "示範作品", true)
+        })
+        .collect()
+}
+
 fn add_version(conn: &Connection, content: &Content, note: &str, author: &str) -> Result<(u32, bool)> {
     let now = db::now();
     let m = &content.manifest;

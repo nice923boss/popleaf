@@ -22,7 +22,7 @@ use crate::serve::{App, Site};
 use crate::store::write_atomic;
 use crate::tunnel::TunnelStatus;
 use crate::web;
-use crate::works::{self, Collection, Edit, Imported, Offer, PreviewLink, WorkCard, WorkDetail};
+use crate::works::{self, Collection, Edit, Imported, Offer, PreviewLink, Sample, WorkCard, WorkDetail};
 
 type Shared = State<Arc<App>>;
 
@@ -170,24 +170,13 @@ async fn import(actor: Actor, State(app): Shared, Query(q): Query<ImportQuery>, 
     Ok(Json(done))
 }
 
-#[derive(Serialize)]
-struct Example {
-    title: Option<String>,
+/// The works that came with the app and which of them the owner has.
+async fn samples(_: Owner, State(app): Shared) -> Result<Json<Vec<Sample>>> {
+    Ok(Json(blocking(move || works::samples(&app)).await?))
 }
 
-/// The work that came with the app, while its folder is there.
-async fn example(_: Owner, State(app): Shared) -> Result<Json<Example>> {
-    let title = blocking(move || Ok(package::read_dir(&app.config.example).ok().map(|p| p.manifest.title))).await?;
-    Ok(Json(Example { title }))
-}
-
-async fn add_example(_: Owner, actor: Actor, State(app): Shared) -> Result<Json<Imported>> {
-    let done = blocking(move || {
-        let package = package::read_dir(&app.config.example).map_err(works::invalid_issues)?;
-        works::import(&app, package, &actor, "示範作品", true)
-    })
-    .await?;
-    Ok(Json(done))
+async fn add_samples(_: Owner, actor: Actor, State(app): Shared) -> Result<Json<Vec<Imported>>> {
+    Ok(Json(blocking(move || works::add_samples(&app, &actor)).await?))
 }
 
 async fn check(_: Actor, State(app): Shared, req: Request) -> Result<Json<Report>> {
@@ -512,7 +501,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/password", post(password))
         .route("/works", get(list))
         .route("/works/import", post(import).layer(upload.clone()))
-        .route("/example", get(example).post(add_example))
+        .route("/samples", get(samples).post(add_samples))
         .route("/check", post(check).layer(upload.clone()))
         .route("/inspect", post(inspect).layer(upload))
         .route("/check-image", post(check_image).layer(DefaultBodyLimit::max(64 * 1024 * 1024)))

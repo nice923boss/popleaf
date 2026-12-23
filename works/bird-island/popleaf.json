@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "slug": "bird-island",
+  "title": "小鳥的小島",
+  "description": "紙面打開，長出一座小島。小鳥出來打招呼，晚上還有螢火蟲。",
+  "credit": "圖卡、場景與動畫：Claude 為 Popleaf 製作",
+  "targets": [
+    {
+      "id": "card",
+      "image": "images/card.png",
+      "label": "小島圖卡",
+      "widthMm": 150,
+      "public": false
+    }
+  ],
+  "scene": {
+    "posture": "table",
+    "script": "scene.js",
+    "hint": "點一點小鳥、大樹和草地"
+  }
+}

@@ -516,21 +516,40 @@ async fn files_phones_keep() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn the_example_that_comes_along() {
+async fn the_samples_that_come_along() {
     with(|s| {
-        assert!(s.owner("GET", "/api/example", Value::Null).json()["title"].is_null());
-        assert_eq!(s.owner("POST", "/api/example", Value::Null).status, 422);
-        let at = &s.running.app.config.example;
-        for (name, data) in package::read_zip(&work("red", &pictures()[0], true)).unwrap().files {
-            let file = at.join(name);
-            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-            std::fs::write(file, data).unwrap();
+        let places = || -> Vec<(String, String)> {
+            let list = s.owner("GET", "/api/samples", Value::Null).json();
+            let text = |v: &Value| v.as_str().unwrap().to_string();
+            list.as_array().unwrap().iter().map(|w| (text(&w["slug"]), text(&w["place"]))).collect()
+        };
+        let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
+        assert!(places().is_empty());
+        let at = &s.running.app.config.samples;
+        for (i, slug) in ["red", "blue", "extra"].into_iter().enumerate() {
+            for (name, data) in package::read_zip(&work(slug, &pictures()[i % 2], true)).unwrap().files {
+                let file = at.join(slug).join(name);
+                std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+                std::fs::write(file, data).unwrap();
+            }
         }
-        assert_eq!(s.owner("GET", "/api/example", Value::Null).json()["title"], "作品 red");
+        // Only what the list names, and only folders that are there.
+        std::fs::write(at.join("samples.json"), r#"["red", "blue", "gone", "../red"]"#).unwrap();
+        assert_eq!(places(), [pair("red", "missing"), pair("blue", "missing")]);
         let token = s.new_token(true);
-        assert_eq!(s.token(&token, "POST", "/api/example", b"").status, 403);
-        assert_eq!(s.owner("POST", "/api/example", Value::Null).json()["published"], true);
-        assert_eq!(s.visit("/w/red").status, 200);
+        assert_eq!(s.token(&token, "POST", "/api/samples", b"").status, 403);
+
+        // One press adds them all, first sample on top.
+        assert_eq!(s.owner("POST", "/api/samples", Value::Null).json().as_array().unwrap().len(), 2);
+        assert_eq!(places(), [pair("red", "added"), pair("blue", "added")]);
+        assert_eq!((s.visit("/w/red").status, s.visit("/w/blue").status, s.visit("/w/extra").status), (200, 200, 404));
+        assert_eq!(s.owner("GET", "/api/works", Value::Null).json()[0]["slug"], "red");
+
+        // Pressing again changes nothing, and does not bring back what was thrown away.
+        s.owner("DELETE", "/api/works/blue", Value::Null);
+        assert_eq!(places(), [pair("red", "added"), pair("blue", "trashed")]);
+        assert_eq!(s.owner("POST", "/api/samples", Value::Null).json(), serde_json::json!([]));
+        assert_eq!(s.owner("GET", "/api/works/red", Value::Null).json()["versions"].as_array().unwrap().len(), 1);
     })
     .await;
 }

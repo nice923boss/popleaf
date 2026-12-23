@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "slug": "library-bird",
+  "title": "小鳥的捉迷藏",
+  "description": "小鳥醒來了。牠有一件東西藏了起來，跟牠一起找找看。",
+  "credit": "圖卡、場景、動畫與音效：Claude 為 Popleaf 製作",
+  "targets": [
+    {
+      "id": "card",
+      "image": "images/card.png",
+      "label": "小鳥圖卡",
+      "widthMm": 150,
+      "public": false
+    }
+  ],
+  "scene": {
+    "posture": "table",
+    "script": "scene.js",
+    "hint": "點一點小鳥、大樹和草叢"
+  }
+}
