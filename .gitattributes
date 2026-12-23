@@ -6,3 +6,5 @@
 *.wasm binary
 Cargo.lock linguist-generated
 web/shared/types/* linguist-generated
+# Written with LF by the build.
+crates/app/gen/schemas/*.json text eol=lf
